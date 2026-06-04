@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentForge — AI Agent-as-a-Service for Indian Businesses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --ink2: #3a3a4a;
+    --ink3: #8888a0;
+    --surface: #ffffff;
+    --surface2: #f5f4f9;
+    --surface3: #eeedf8;
+    --accent: #5b3cf5;
+    --accent2: #8b6cff;
+    --accent3: #c4b8ff;
+    --teal: #0fa579;
+    --amber: #e8920a;
+    --red: #e03535;
+    --border: rgba(91,60,245,0.12);
+    --border2: rgba(0,0,0,0.08);
+    --r: 12px;
+    --r2: 20px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; line-height: 1.15; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    border-bottom: 1px solid var(--border2);
+    position: sticky; top: 0; background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(12px); z-index: 100;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: var(--accent); letter-spacing: -0.5px; }
+  .logo span { color: var(--ink); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { color: var(--ink2); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta { display: flex; gap: 10px; }
+  .btn { padding: 9px 20px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.18s; border: none; font-family: 'DM Sans', sans-serif; }
+  .btn-outline { background: none; border: 1.5px solid var(--border); color: var(--accent); }
+  .btn-outline:hover { background: var(--surface3); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #4a2ee0; transform: translateY(-1px); }
+  .btn-lg { padding: 14px 32px; font-size: 16px; border-radius: 10px; }
+
+  /* PAGE SECTIONS */
+  section { padding: 80px 48px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* HERO */
+  .hero { padding: 100px 48px 80px; text-align: center; background: var(--surface); }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface3); border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 500;
+    color: var(--accent); margin-bottom: 28px;
+  }
+  .hero-badge span { width: 6px; height: 6px; background: var(--teal); border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+  .hero h1 { font-size: clamp(36px,5vw,62px); font-weight: 800; letter-spacing: -1.5px; color: var(--ink); max-width: 800px; margin: 0 auto 20px; line-height: 1.08; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { font-size: 18px; color: var(--ink3); max-width: 560px; margin: 0 auto 36px; font-weight: 300; }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .hero-stats { display: flex; gap: 48px; justify-content: center; margin-top: 56px; flex-wrap: wrap; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; color: var(--ink); }
+  .stat-label { font-size: 12px; color: var(--ink3); font-weight: 400; margin-top: 2px; }
+
+  /* SECTION HEADER */
+  .sec-header { text-align: center; margin-bottom: 48px; }
+  .sec-tag { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .sec-title { font-size: clamp(26px,3.5vw,38px); font-weight: 800; letter-spacing: -0.8px; color: var(--ink); }
+  .sec-sub { font-size: 16px; color: var(--ink3); margin-top: 10px; }
+
+  /* AGENT CARDS */
+  .agents-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .agent-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r2);
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .agent-card:hover { border-color: var(--accent3); transform: translateY(-3px); }
+  .agent-card.active { border: 2px solid var(--accent); }
+  .agent-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 16px;
+  }
+  .agent-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .agent-card p { font-size: 13px; color: var(--ink3); line-height: 1.5; margin-bottom: 16px; }
+  .agent-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-pill {
+    font-size: 11px; padding: 3px 9px; border-radius: 100px;
+    background: var(--surface2); color: var(--ink2); font-weight: 500;
+  }
+  .tag-pill.purple { background: #eeecfe; color: #5b3cf5; }
+  .tag-pill.teal { background: #e0f6ef; color: #0a7a58; }
+  .tag-pill.amber { background: #fdf0dc; color: #9e6000; }
+
+  /* DEMO AREA */
+  .demo-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r2);
+    overflow: hidden;
+  }
+  .demo-topbar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border2);
+    padding: 12px 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .demo-title { font-size: 13px; font-weight: 600; color: var(--ink2); margin-left: 6px; }
+  .demo-status { margin-left: auto; font-size: 11px; background: #e0f6ef; color: #0a7a58; padding: 3px 10px; border-radius: 100px; font-weight: 500; }
+  .demo-body { display: grid; grid-template-columns: 1fr 1fr; min-height: 440px; }
+  .demo-left { padding: 24px; border-right: 1px solid var(--border2); }
+  .demo-right { padding: 24px; background: var(--surface); display: flex; flex-direction: column; }
+  .demo-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--ink3); margin-bottom: 12px; }
+  .demo-right .demo-label { display: flex; justify-content: space-between; align-items: center; }
+  .chat-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; max-height: 320px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+  .msg.bot { background: var(--surface2); color: var(--ink); border-bottom-left-radius: 4px; align-self: flex-start; }
+  .msg.user { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+  .msg.thinking { background: var(--surface2); color: var(--ink3); font-style: italic; font-size: 12px; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input {
+    flex: 1; padding: 9px 14px; border-radius: 8px;
+    border: 1.5px solid var(--border2); font-size: 13px;
+    font-family: 'DM Sans', sans-serif; outline: none; color: var(--ink); background: var(--surface2);
+  }
+  .chat-input-row input:focus { border-color: var(--accent); background: var(--surface); }
+  .chat-send { padding: 9px 16px; background: var(--accent); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: background 0.15s; font-family: 'DM Sans', sans-serif; }
+  .chat-send:hover { background: #4a2ee0; }
+  .agent-tab-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .agent-tab { padding: 8px 16px; border-radius: 8px; border: 1.5px solid var(--border2); background: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--ink2); transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+  .agent-tab:hover { border-color: var(--accent3); color: var(--accent); }
+  .agent-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* INPUT FORM IN DEMO LEFT */
+  .form-row { margin-bottom: 14px; }
+  .form-row label { display: block; font-size: 11px; font-weight: 600; color: var(--ink3); margin-bottom: 5px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .form-row input, .form-row textarea, .form-row select {
+    width: 100%; padding: 9px 12px; border-radius: 8px;
+    border: 1.5px solid var(--border2); font-size: 13px;
+    font-family: 'DM Sans', sans-serif; color: var(--ink); background: var(--surface2); outline: none;
+    resize: none;
+  }
+  .form-row input:focus, .form-row textarea:focus, .form-row select:focus { border-color: var(--accent); background: var(--surface); }
+  .run-btn {
+    width: 100%; padding: 11px; background: var(--accent); color: #fff; border: none;
+    border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: background 0.15s; margin-top: 4px;
+  }
+  .run-btn:hover { background: #4a2ee0; }
+  .result-box {
+    background: var(--surface2); border-radius: 10px; padding: 14px;
+    font-size: 13px; line-height: 1.6; color: var(--ink2); min-height: 80px;
+    border: 1px solid var(--border2); white-space: pre-wrap; word-break: break-word;
+  }
+  .result-box.loading { color: var(--ink3); font-style: italic; }
+
+  /* PRICING */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .price-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r2); padding: 28px;
+    position: relative;
+  }
+  .price-card.featured { border: 2px solid var(--accent); }
+  .popular-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 600;
+    padding: 4px 14px; border-radius: 100px; letter-spacing: 0.5px;
+  }
+  .price-tier { font-size: 12px; font-weight: 600; color: var(--ink3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .price-amount { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; color: var(--ink); }
+  .price-amount span { font-size: 15px; font-weight: 400; color: var(--ink3); }
+  .price-desc { font-size: 13px; color: var(--ink3); margin: 8px 0 20px; }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .price-features li { font-size: 13px; color: var(--ink2); display: flex; align-items: flex-start; gap: 8px; }
+  .price-features li::before { content: '✓'; color: var(--teal); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .price-btn { width: 100%; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.18s; }
+  .price-btn.outline { background: none; border: 1.5px solid var(--border); color: var(--accent); }
+  .price-btn.outline:hover { background: var(--surface3); }
+  .price-btn.solid { background: var(--accent); color: #fff; border: none; }
+  .price-btn.solid:hover { background: #4a2ee0; }
+
+  /* CLIENTS SECTION */
+  .clients-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .client-row {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .client-avatar {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; flex-shrink: 0;
+  }
+  .client-info h4 { font-size: 14px; font-weight: 600; }
+  .client-info p { font-size: 12px; color: var(--ink3); }
+  .client-badge { margin-left: auto; font-size: 11px; padding: 3px 10px; border-radius: 100px; font-weight: 500; flex-shrink: 0; }
+  .badge-active { background: #e0f6ef; color: #0a7a58; }
+  .badge-trial { background: #fdf0dc; color: #9e6000; }
+  .badge-new { background: #eeecfe; color: #5b3cf5; }
+
+  /* DASHBOARD METRICS */
+  .metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 16px; margin-bottom: 32px; }
+  .metric-box { background: var(--surface2); border-radius: var(--r); padding: 20px; }
+  .metric-box .m-label { font-size: 12px; color: var(--ink3); margin-bottom: 6px; }
+  .metric-box .m-val { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--ink); }
+  .metric-box .m-delta { font-size: 12px; color: var(--teal); margin-top: 2px; }
+
+  /* HOW IT WORKS */
+  .steps { display: flex; gap: 0; position: relative; flex-wrap: wrap; justify-content: center; }
+  .step { flex: 1; min-width: 200px; max-width: 260px; text-align: center; padding: 0 16px; position: relative; }
+  .step-num {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--surface3); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--accent);
+    margin: 0 auto 16px;
+  }
+  .step h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .step p { font-size: 13px; color: var(--ink3); line-height: 1.5; }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.6);
+    padding: 48px;
+    text-align: center;
+  }
+  footer .logo { color: #fff; font-size: 22px; display: block; margin-bottom: 12px; }
+  footer p { font-size: 13px; }
+  footer a { color: var(--accent3); text-decoration: none; }
+
+  /* UTILITY */
+  .divider { border: none; border-top: 1px solid var(--border2); margin: 0; }
+  .text-center { text-align: center; }
+  .mt8 { margin-top: 8px; }
+  .mt16 { margin-top: 16px; }
+  .mt24 { margin-top: 24px; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+  .anim { animation: fadeInUp 0.5s ease both; }
+
+  /* RESPONSIVE */
+  @media(max-width:700px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    section, .hero { padding: 60px 20px; }
+    .demo-body { grid-template-columns: 1fr; }
+    .demo-left { border-right: none; border-bottom: 1px solid var(--border2); }
+  }
+
+  /* ACTIVE NAV SECTION */
+  .page-section { display: none; }
+  .page-section.visible { display: block; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Agent<span>Forge</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showSection('home')">Home</a></li>
+    <li><a href="#" onclick="showSection('demo')">Live Demo</a></li>
+    <li><a href="#" onclick="showSection('dashboard')">Dashboard</a></li>
+    <li><a href="#" onclick="showSection('pricing')">Pricing</a></li>
+  </ul>
+  <div class="nav-cta">
+    <button class="btn btn-outline" onclick="showSection('pricing')">View Plans</button>
+    <button class="btn btn-primary" onclick="showSection('demo')">Try Free Demo</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="sec-home" class="page-section visible">
+
+  <div class="hero anim">
+    <div class="hero-badge"><span></span> Live on 40+ Indian businesses</div>
+    <h1>Deploy <em>AI Agents</em> that run your business operations</h1>
+    <p>Custom AI agents for Indian companies — HR screening, invoice processing, customer support & more. Pay monthly. Cancel anytime.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-lg" onclick="showSection('demo')">Try Live Demo →</button>
+      <button class="btn btn-outline btn-lg" onclick="showSection('pricing')">See Pricing</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">₹1L–20L</div><div class="stat-label">Monthly revenue potential</div></div>
+      <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Pre-built agent types</div></div>
+      <div class="stat-item"><div class="stat-num">48hr</div><div class="stat-label">Deployment time</div></div>
+      <div class="stat-item"><div class="stat-num">99.9%</div><div class="stat-label">Uptime SLA</div></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <section>
+    <div class="container">
+      <div class="sec-header">
+        <div class="sec-tag">What we build</div>
+        <div class="sec-title">Three AI agents. Infinite leverage.</div>
+        <div class="sec-sub">Each agent runs 24/7, learns from your data, and integrates with your existing tools.</div>
+      </div>
+      <div class="agents-grid">
+        <div class="agent-card" onclick="showSection('demo');setAgent('hr')">
+          <div class="agent-icon" style="background:#eeecfe;">🤖</div>
+          <h3>HR Screening Agent</h3>
+          <p>Automatically screens resumes, ranks candidates, sends interview invites, and drafts offer letters. Handles 500+ applications/day without a single HR hour.</p>
+          <div class="agent-tags">
+            <span class="tag-pill purple">Resume parsing</span>
+            <span class="tag-pill purple">Candidate scoring</span>
+            <span class="tag-pill purple">Email automation</span>
+          </div>
+        </div>
+        <div class="agent-card" onclick="showSection('demo');setAgent('invoice')">
+          <div class="agent-icon" style="background:#fdf0dc;">📄</div>
+          <h3>Invoice Processing Agent</h3>
+          <p>Extracts data from GST invoices, validates amounts, flags discrepancies, updates your accounting software, and sends payment reminders — zero manual entry.</p>
+          <div class="agent-tags">
+            <span class="tag-pill amber">GST compliance</span>
+            <span class="tag-pill amber">Tally integration</span>
+            <span class="tag-pill amber">Payment alerts</span>
+          </div>
+        </div>
+        <div class="agent-card" onclick="showSection('demo');setAgent('support')">
+          <div class="agent-icon" style="background:#e0f6ef;">💬</div>
+          <h3>Customer Support Agent</h3>
+          <p>Answers customer queries 24/7 via WhatsApp, website, or email. Escalates to humans only when needed. Speaks Hindi, Tamil, Telugu, and English.</p>
+          <div class="agent-tags">
+            <span class="tag-pill teal">Multi-language</span>
+            <span class="tag-pill teal">WhatsApp API</span>
+            <span class="tag-pill teal">Smart escalation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section style="background:var(--surface2);">
+    <div class="container">
+      <div class="sec-header">
+        <div class="sec-tag">How it works</div>
+        <div class="sec-title">From zero to deployed in 48 hours</div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>Discovery call</h4>
+          <p>30-min call to understand your workflow, pain points, and existing tools</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>Agent design</h4>
+          <p>We configure and train the AI agent on your business rules and data</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>Integration</h4>
+          <p>Connect to your existing tools — Tally, WhatsApp, email, CRM, Zoho</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h4>Go live & monitor</h4>
+          <p>Agent starts working. You monitor via dashboard. We provide 24/7 support</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <div class="container">
+      <div class="sec-header">
+        <div class="sec-tag">Current clients</div>
+        <div class="sec-title">Trusted by Indian businesses</div>
+      </div>
+      <div class="clients-grid">
+        <div class="client-row">
+          <div class="client-avatar" style="background:#eeecfe;color:#5b3cf5;">TZ</div>
+          <div class="client-info"><h4>TechZone Pvt Ltd</h4><p>HR Screening Agent · Hyderabad</p></div>
+          <span class="client-badge badge-active">Active</span>
+        </div>
+        <div class="client-row">
+          <div class="client-avatar" style="background:#fdf0dc;color:#9e6000;">MK</div>
+          <div class="client-info"><h4>Meera Kirana Chain</h4><p>Invoice Agent · Chennai</p></div>
+          <span class="client-badge badge-active">Active</span>
+        </div>
+        <div class="client-row">
+          <div class="client-avatar" style="background:#e0f6ef;color:#0a7a58;">SP</div>
+          <div class="client-info"><h4>SwiftPay Finance</h4><p>Support Agent · Mumbai</p></div>
+          <span class="client-badge badge-active">Active</span>
+        </div>
+        <div class="client-row">
+          <div class="client-avatar" style="background:#eeecfe;color:#5b3cf5;">RB</div>
+          <div class="client-info"><h4>Regal Builders</h4><p>HR + Invoice Agents · Pune</p></div>
+          <span class="client-badge badge-trial">Trial</span>
+        </div>
+        <div class="client-row">
+          <div class="client-avatar" style="background:#fdf0dc;color:#9e6000;">NS</div>
+          <div class="client-info"><h4>NovaStar Exports</h4><p>Support Agent · Surat</p></div>
+          <span class="client-badge badge-new">New</span>
+        </div>
+        <div class="client-row">
+          <div class="client-avatar" style="background:#e0f6ef;color:#0a7a58;">DL</div>
+          <div class="client-info"><h4>Dhanvi Logistics</h4><p>All 3 Agents · Delhi</p></div>
+          <span class="client-badge badge-active">Active</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- LIVE DEMO PAGE -->
+<div id="sec-demo" class="page-section">
+  <section>
+    <div class="container">
+      <div class="sec-header">
+        <div class="sec-tag">Live demo</div>
+        <div class="sec-title">Talk to a real AI agent</div>
+        <div class="sec-sub">These agents are powered by Claude AI. Enter real data and see the output instantly.</div>
+      </div>
+
+      <div class="agent-tab-row">
+        <button class="agent-tab active" id="tab-hr" onclick="setAgent('hr')">🤖 HR Screening</button>
+        <button class="agent-tab" id="tab-invoice" onclick="setAgent('invoice')">📄 Invoice Processing</button>
+        <button class="agent-tab" id="tab-support" onclick="setAgent('support')">💬 Customer Support</button>
+      </div>
+
+      <!-- HR AGENT DEMO -->
+      <div id="demo-hr" class="demo-wrapper">
+        <div class="demo-topbar">
+          <div class="demo-dot" style="background:#f03c3c;"></div>
+          <div class="demo-dot" style="background:#f0a03c;"></div>
+          <div class="demo-dot" style="background:#3caf3c;"></div>
+          <span class="demo-title">HR Screening Agent — Resume Evaluator</span>
+          <span class="demo-status">● Online</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-left">
+            <div class="demo-label">Candidate details</div>
+            <div class="form-row">
+              <label>Candidate Name</label>
+              <input type="text" id="hr-name" value="Priya Sharma" placeholder="Full name">
+            </div>
+            <div class="form-row">
+              <label>Position Applied For</label>
+              <input type="text" id="hr-role" value="Senior Software Engineer" placeholder="Job title">
+            </div>
+            <div class="form-row">
+              <label>Years of Experience</label>
+              <input type="text" id="hr-exp" value="5 years" placeholder="e.g. 3 years">
+            </div>
+            <div class="form-row">
+              <label>Skills / Resume Summary</label>
+              <textarea id="hr-skills" rows="4" placeholder="Paste skills or summary...">Python, React, AWS, FastAPI. Led team of 4. Built microservices at Infosys. B.Tech CSE from VIT Vellore 2019.</textarea>
+            </div>
+            <button class="run-btn" onclick="runHRAgent()">Screen Candidate →</button>
+          </div>
+          <div class="demo-right">
+            <div class="demo-label">
+              <span>Agent output</span>
+              <span id="hr-loading-indicator" style="font-size:11px;color:var(--ink3);"></span>
+            </div>
+            <div class="result-box" id="hr-output">Hit "Screen Candidate" to run the agent. It will score the resume, identify strengths and gaps, and recommend next steps.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVOICE AGENT DEMO -->
+      <div id="demo-invoice" class="demo-wrapper" style="display:none;">
+        <div class="demo-topbar">
+          <div class="demo-dot" style="background:#f03c3c;"></div>
+          <div class="demo-dot" style="background:#f0a03c;"></div>
+          <div class="demo-dot" style="background:#3caf3c;"></div>
+          <span class="demo-title">Invoice Processing Agent — GST Invoice Analyser</span>
+          <span class="demo-status">● Online</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-left">
+            <div class="demo-label">Invoice details</div>
+            <div class="form-row">
+              <label>Vendor Name</label>
+              <input type="text" id="inv-vendor" value="Aarav Office Supplies Pvt Ltd" placeholder="Vendor name">
+            </div>
+            <div class="form-row">
+              <label>Invoice Number</label>
+              <input type="text" id="inv-num" value="INV-2024-0834" placeholder="e.g. INV-001">
+            </div>
+            <div class="form-row">
+              <label>Line Items</label>
+              <textarea id="inv-items" rows="4" placeholder="Item, qty, rate...">A4 Paper Reams x20 @ ₹280 = ₹5600
+Printer Cartridges x5 @ ₹1200 = ₹6000
+Office Chairs x2 @ ₹8500 = ₹17000</textarea>
+            </div>
+            <div class="form-row">
+              <label>GST Rate claimed by vendor</label>
+              <input type="text" id="inv-gst" value="18%" placeholder="e.g. 18%">
+            </div>
+            <button class="run-btn" onclick="runInvoiceAgent()">Process Invoice →</button>
+          </div>
+          <div class="demo-right">
+            <div class="demo-label">
+              <span>Agent output</span>
+              <span id="inv-loading-indicator" style="font-size:11px;color:var(--ink3);"></span>
+            </div>
+            <div class="result-box" id="inv-output">Hit "Process Invoice" to run the agent. It will validate totals, verify GST, flag discrepancies, and generate a payment recommendation.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPORT AGENT DEMO -->
+      <div id="demo-support" class="demo-wrapper" style="display:none;">
+        <div class="demo-topbar">
+          <div class="demo-dot" style="background:#f03c3c;"></div>
+          <div class="demo-dot" style="background:#f0a03c;"></div>
+          <div class="demo-dot" style="background:#3caf3c;"></div>
+          <span class="demo-title">Customer Support Agent — Live Chat</span>
+          <span class="demo-status">● Online</span>
+        </div>
+        <div class="demo-body" style="grid-template-columns:1fr 1.4fr;">
+          <div class="demo-left">
+            <div class="demo-label">Business context</div>
+            <div class="form-row">
+              <label>Business Type</label>
+              <select id="sup-biz">
+                <option>E-commerce clothing store</option>
+                <option>SaaS software company</option>
+                <option>Restaurant chain</option>
+                <option>Financial services</option>
+                <option>Healthcare clinic</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Business Name</label>
+              <input type="text" id="sup-name" value="StyleHub India" placeholder="Your business name">
+            </div>
+            <div class="form-row">
+              <label>Common FAQs / Policy</label>
+              <textarea id="sup-policy" rows="6" placeholder="Paste your return policy, FAQs...">Return policy: 7 days return, no questions asked. 
+Delivery: 3-5 business days pan India. 
+Sizes: XS to 3XL. 
+Payment: UPI, cards, COD available.
+Exchange: Free exchange within 15 days.</textarea>
+            </div>
+            <button class="run-btn" onclick="initSupportAgent()">Start Chat Session →</button>
+          </div>
+          <div class="demo-right" id="support-chat-panel" style="display:flex;flex-direction:column;">
+            <div class="demo-label"><span>Live conversation</span></div>
+            <div class="chat-area" id="chat-messages">
+              <div class="msg bot">Hi! I'm the AI support agent for StyleHub India. How can I help you today? 😊</div>
+            </div>
+            <div class="chat-input-row">
+              <input type="text" id="chat-input" placeholder="Type your customer query..." onkeydown="if(event.key==='Enter')sendSupportMsg()">
+              <button class="chat-send" onclick="sendSupportMsg()">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="sec-dashboard" class="page-section">
+  <section>
+    <div class="container">
+      <div class="sec-header" style="text-align:left;">
+        <div class="sec-tag">Owner Dashboard</div>
+        <div class="sec-title">AgentForge Business Overview</div>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="m-label">Monthly Revenue (MRR)</div>
+          <div class="m-val">₹4.2L</div>
+          <div class="m-delta">↑ +18% this month</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Active Clients</div>
+          <div class="m-val">14</div>
+          <div class="m-delta">↑ +3 this month</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Agents Running</div>
+          <div class="m-val">31</div>
+          <div class="m-delta">↑ Uptime 99.9%</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Tasks Completed (30d)</div>
+          <div class="m-val">18,402</div>
+          <div class="m-delta">Avg 613/day</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px;flex-wrap:wrap;">
+        <div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);padding:24px;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:18px;color:var(--ink2);">Revenue projection — next 12 months</div>
+          <canvas id="revenue-chart" height="180"></canvas>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);padding:24px;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:18px;color:var(--ink2);">Agent type breakdown</div>
+          <canvas id="agent-pie" height="180"></canvas>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);padding:24px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:18px;color:var(--ink2);">Active client roster</div>
+        <div class="clients-grid" id="dashboard-clients"></div>
+      </div>
+
+      <div style="margin-top:20px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);padding:24px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:18px;color:var(--ink2);">Recent agent activity log</div>
+        <div id="activity-log" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- PRICING PAGE -->
+<div id="sec-pricing" class="page-section">
+  <section>
+    <div class="container">
+      <div class="sec-header">
+        <div class="sec-tag">Pricing</div>
+        <div class="sec-title">Simple monthly retainers</div>
+        <div class="sec-sub">All plans include setup, integration, monitoring, and support. No hidden fees.</div>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-tier">Starter</div>
+          <div class="price-amount">₹15,000<span>/mo</span></div>
+          <div class="price-desc">1 AI agent for a single department</div>
+          <ul class="price-features">
+            <li>1 AI agent of your choice</li>
+            <li>Up to 500 tasks/month</li>
+            <li>WhatsApp or email channel</li>
+            <li>Basic analytics dashboard</li>
+            <li>48hr setup & onboarding</li>
+            <li>Email support</li>
+          </ul>
+          <button class="price-btn outline">Get started</button>
+        </div>
+        <div class="price-card featured">
+          <div class="popular-badge">Most Popular</div>
+          <div class="price-tier">Growth</div>
+          <div class="price-amount">₹35,000<span>/mo</span></div>
+          <div class="price-desc">2 agents + integrations for scaling teams</div>
+          <ul class="price-features">
+            <li>2 AI agents (any combination)</li>
+            <li>Up to 3,000 tasks/month</li>
+            <li>Tally / Zoho / WhatsApp integrations</li>
+            <li>Full analytics + monthly report</li>
+            <li>Custom training on your data</li>
+            <li>Priority phone + email support</li>
+            <li>1 free agent update/month</li>
+          </ul>
+          <button class="price-btn solid">Get started</button>
+        </div>
+        <div class="price-card">
+          <div class="price-tier">Enterprise</div>
+          <div class="price-amount">₹75,000+<span>/mo</span></div>
+          <div class="price-desc">All 3 agents + custom builds for large orgs</div>
+          <ul class="price-features">
+            <li>All 3 agents deployed</li>
+            <li>Unlimited tasks</li>
+            <li>Custom agent builds</li>
+            <li>On-premise / private cloud option</li>
+            <li>Dedicated account manager</li>
+            <li>24/7 WhatsApp support</li>
+            <li>NDA + SLA agreement</li>
+          </ul>
+          <button class="price-btn outline">Contact us</button>
+        </div>
+      </div>
+
+      <div style="margin-top:48px;background:var(--surface2);border-radius:var(--r2);padding:32px;text-align:center;">
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:8px;">Calculate your ROI</div>
+        <div style="font-size:14px;color:var(--ink3);margin-bottom:28px;">See how much you save by replacing manual work with AI agents</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:700px;margin:0 auto;">
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--ink3);display:block;margin-bottom:6px;">NUMBER OF EMPLOYEES REPLACED</label>
+            <input type="range" min="1" max="10" value="3" id="emp-slider" step="1" oninput="calcROI()">
+            <div style="font-size:22px;font-weight:800;font-family:'Syne',sans-serif;color:var(--accent);margin-top:4px;" id="emp-val">3 employees</div>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--ink3);display:block;margin-bottom:6px;">AVG EMPLOYEE COST (₹/mo)</label>
+            <input type="range" min="15000" max="100000" value="30000" id="cost-slider" step="1000" oninput="calcROI()">
+            <div style="font-size:22px;font-weight:800;font-family:'Syne',sans-serif;color:var(--accent);margin-top:4px;" id="cost-val">₹30,000</div>
+          </div>
+        </div>
+        <div style="margin-top:28px;display:flex;gap:32px;justify-content:center;flex-wrap:wrap;">
+          <div><div style="font-size:12px;color:var(--ink3);">Current cost</div><div style="font-size:28px;font-weight:800;font-family:'Syne',sans-serif;color:var(--red);" id="roi-before">₹90,000</div></div>
+          <div style="font-size:28px;font-weight:300;color:var(--ink3);align-self:center;">→</div>
+          <div><div style="font-size:12px;color:var(--ink3);">With AgentForge (Growth)</div><div style="font-size:28px;font-weight:800;font-family:'Syne',sans-serif;color:var(--teal);" id="roi-after">₹35,000</div></div>
+          <div style="font-size:28px;font-weight:300;color:var(--ink3);align-self:center;">=</div>
+          <div><div style="font-size:12px;color:var(--ink3);">Monthly savings</div><div style="font-size:28px;font-weight:800;font-family:'Syne',sans-serif;color:var(--teal);" id="roi-save">₹55,000</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <span class="logo">AgentForge</span>
+  <p>Built for Indian businesses · Powered by Claude AI · UPI payments accepted<br>
+  <a href="mailto:hello@agentforge.in">hello@agentforge.in</a> · WhatsApp: +91 98765 43210</p>
+  <p style="margin-top:12px;font-size:12px;">© 2025 AgentForge Technologies Pvt Ltd · GST: 27AABCA1234Z1Z5</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+function showSection(s) {
+  document.querySelectorAll('.page-section').forEach(el => el.classList.remove('visible'));
+  document.getElementById('sec-'+s).classList.add('visible');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(s==='dashboard') renderDashboard();
+}
+
+function setAgent(a) {
+  ['hr','invoice','support'].forEach(t => {
+    document.getElementById('demo-'+t).style.display = t===a?'block':'none';
+    document.getElementById('tab-'+t).classList.toggle('active', t===a);
+  });
+}
+
+async function callClaude(prompt) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      messages: [{role:"user", content: prompt}]
+    })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || "Agent error. Please try again.";
+}
+
+async function runHRAgent() {
+  const name = document.getElementById('hr-name').value;
+  const role = document.getElementById('hr-role').value;
+  const exp = document.getElementById('hr-exp').value;
+  const skills = document.getElementById('hr-skills').value;
+  const out = document.getElementById('hr-output');
+  const ind = document.getElementById('hr-loading-indicator');
+  out.textContent = 'Agent is screening...';
+  out.className = 'result-box loading';
+  ind.textContent = '⏳ Processing...';
+  const prompt = `You are an expert HR screening agent for Indian companies. Evaluate this candidate and respond with:
+1. OVERALL SCORE: X/10
+2. STRENGTHS: (3 bullet points)
+3. GAPS / CONCERNS: (2-3 points)  
+4. RECOMMENDATION: (Shortlist / Hold / Reject with reason)
+5. SUGGESTED INTERVIEW QUESTIONS: (3 specific questions)
+6. OFFER RANGE ESTIMATE: (₹ CTC based on Indian market)
+
+Candidate: ${name}
+Role: ${role}
+Experience: ${exp}
+Background: ${skills}
+
+Be specific, professional, and India-market-aware.`;
+  try {
+    const result = await callClaude(prompt);
+    out.textContent = result;
+    out.className = 'result-box';
+    ind.textContent = '✓ Done';
+  } catch(e) {
+    out.textContent = 'API error: '+e.message;
+    out.className = 'result-box';
+    ind.textContent = '';
+  }
+}
+
+async function runInvoiceAgent() {
+  const vendor = document.getElementById('inv-vendor').value;
+  const num = document.getElementById('inv-num').value;
+  const items = document.getElementById('inv-items').value;
+  const gst = document.getElementById('inv-gst').value;
+  const out = document.getElementById('inv-output');
+  const ind = document.getElementById('inv-loading-indicator');
+  out.textContent = 'Agent is processing...';
+  out.className = 'result-box loading';
+  ind.textContent = '⏳ Processing...';
+  const prompt = `You are an expert Indian GST invoice processing agent. Analyse this invoice and respond with:
+
+1. INVOICE SUMMARY: (vendor, number, items)
+2. CALCULATED TOTAL: (subtotal + GST amount + grand total in ₹)
+3. GST VALIDATION: (is the GST rate correct for each item category under Indian GST slabs?)
+4. DISCREPANCIES: (any calculation errors or suspicious items)
+5. PAYMENT RECOMMENDATION: (Approve / Flag / Reject with reason)
+6. TALLY ENTRY SUGGESTION: (how to book this in accounting)
+7. PAYMENT DUE DATE SUGGESTION: (based on typical Net 30 terms)
+
+Vendor: ${vendor}
+Invoice: ${num}
+GST Rate claimed: ${gst}
+Line Items:
+${items}
+
+Be precise with ₹ amounts. Flag any Indian GST compliance issues.`;
+  try {
+    const result = await callClaude(prompt);
+    out.textContent = result;
+    out.className = 'result-box';
+    ind.textContent = '✓ Done';
+  } catch(e) {
+    out.textContent = 'API error: '+e.message;
+    out.className = 'result-box';
+    ind.textContent = '';
+  }
+}
+
+let supportHistory = [];
+let supportContext = '';
+
+async function initSupportAgent() {
+  const biz = document.getElementById('sup-biz').value;
+  const name = document.getElementById('sup-name').value;
+  const policy = document.getElementById('sup-policy').value;
+  supportContext = `You are a friendly, helpful customer support AI agent for "${name}", a ${biz} in India. Here are the business details and policies:\n${policy}\n\nAlways:\n- Be warm and professional\n- Answer in English (or match the customer's language if they write in Hindi/Tamil)\n- Keep responses concise (2-4 sentences max)\n- If you cannot answer from the policy, say you'll escalate to a human\n- Use ₹ for prices, Indian date formats\n- End with "Is there anything else I can help you with?"`;
+  supportHistory = [];
+  const chatArea = document.getElementById('chat-messages');
+  chatArea.innerHTML = '';
+  addChatMsg('bot', `Namaste! I'm the AI support agent for ${name}. How can I help you today? 😊`);
+}
+
+function addChatMsg(type, text) {
+  const chatArea = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg '+type;
+  div.textContent = text;
+  chatArea.appendChild(div);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+async function sendSupportMsg() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if(!msg) return;
+  if(!supportContext) { addChatMsg('bot','Please click "Start Chat Session" first to configure the agent.'); return; }
+  input.value = '';
+  addChatMsg('user', msg);
+  supportHistory.push({role:'user',content:msg});
+  addChatMsg('thinking','Agent is typing...');
+  try {
+    const messages = [{role:'user',content:supportContext+'\n\nConversation so far — now respond to the latest message only.'}, ...supportHistory];
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:300,messages})
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || "Sorry, I'm having trouble. Please try again.";
+    const chatArea = document.getElementById('chat-messages');
+    chatArea.removeChild(chatArea.lastChild);
+    addChatMsg('bot', reply);
+    supportHistory.push({role:'assistant',content:reply});
+  } catch(e) {
+    const chatArea = document.getElementById('chat-messages');
+    chatArea.removeChild(chatArea.lastChild);
+    addChatMsg('bot','Error: '+e.message);
+  }
+}
+
+function calcROI() {
+  const emp = parseInt(document.getElementById('emp-slider').value);
+  const cost = parseInt(document.getElementById('cost-slider').value);
+  document.getElementById('emp-val').textContent = emp+' employee'+(emp>1?'s':'');
+  document.getElementById('cost-val').textContent = '₹'+cost.toLocaleString('en-IN');
+  const before = emp*cost;
+  const after = 35000;
+  const save = before-after;
+  document.getElementById('roi-before').textContent = '₹'+before.toLocaleString('en-IN');
+  document.getElementById('roi-after').textContent = '₹'+after.toLocaleString('en-IN');
+  document.getElementById('roi-save').textContent = save>0?'₹'+save.toLocaleString('en-IN'):'No savings';
+}
+
+function renderDashboard() {
+  const clients = [
+    {init:'TZ',col:'#eeecfe',tc:'#5b3cf5',name:'TechZone Pvt Ltd',desc:'HR Agent · Hyderabad',status:'Active',sc:'badge-active'},
+    {init:'MK',col:'#fdf0dc',tc:'#9e6000',name:'Meera Kirana Chain',desc:'Invoice Agent · Chennai',status:'Active',sc:'badge-active'},
+    {init:'SP',col:'#e0f6ef',tc:'#0a7a58',name:'SwiftPay Finance',desc:'Support Agent · Mumbai',status:'Active',sc:'badge-active'},
+    {init:'RB',col:'#eeecfe',tc:'#5b3cf5',name:'Regal Builders',desc:'HR + Invoice · Pune',status:'Trial',sc:'badge-trial'},
+    {init:'NS',col:'#fdf0dc',tc:'#9e6000',name:'NovaStar Exports',desc:'Support Agent · Surat',status:'New',sc:'badge-new'},
+    {init:'DL',col:'#e0f6ef',tc:'#0a7a58',name:'Dhanvi Logistics',desc:'All 3 Agents · Delhi',status:'Active',sc:'badge-active'},
+  ];
+  const container = document.getElementById('dashboard-clients');
+  container.innerHTML = clients.map(c=>`<div class="client-row">
+    <div class="client-avatar" style="background:${c.col};color:${c.tc};">${c.init}</div>
+    <div class="client-info"><h4>${c.name}</h4><p>${c.desc}</p></div>
+    <span class="client-badge ${c.sc}">${c.status}</span>
+  </div>`).join('');
+
+  const activities = [
+    {time:'2 min ago',agent:'HR Agent',client:'TechZone',action:'Screened 12 resumes for Backend Engineer role',color:'#eeecfe',tc:'#5b3cf5'},
+    {time:'14 min ago',agent:'Invoice Agent',client:'Meera Kirana',action:'Processed ₹2.4L invoice from Reliance Retail, flagged 1 GST discrepancy',color:'#fdf0dc',tc:'#9e6000'},
+    {time:'31 min ago',agent:'Support Agent',client:'SwiftPay',action:'Resolved 8 customer queries, escalated 1 complaint to human',color:'#e0f6ef',tc:'#0a7a58'},
+    {time:'1 hr ago',agent:'HR Agent',client:'Regal Builders',action:'Shortlisted 3 candidates for Civil Engineer post, sent interview invites',color:'#eeecfe',tc:'#5b3cf5'},
+    {time:'2 hr ago',agent:'Invoice Agent',client:'Dhanvi Logistics',action:'Auto-approved 6 vendor invoices totalling ₹8.7L',color:'#e0f6ef',tc:'#0a7a58'},
+  ];
+  document.getElementById('activity-log').innerHTML = activities.map(a=>`
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--surface2);border-radius:var(--r);">
+      <span style="font-size:11px;padding:3px 8px;border-radius:100px;background:${a.color};color:${a.tc};font-weight:600;white-space:nowrap;flex-shrink:0;">${a.agent}</span>
+      <div style="flex:1;">
+        <span style="font-size:13px;color:var(--ink2);">${a.action}</span>
+        <div style="font-size:11px;color:var(--ink3);margin-top:2px;">${a.client} · ${a.time}</div>
+      </div>
+    </div>`).join('');
+
+  setTimeout(()=>{
+    const months = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+    const revenue = [180000,210000,245000,280000,320000,380000,420000,470000,540000,610000,720000,850000];
+    const ctx1 = document.getElementById('revenue-chart').getContext('2d');
+    if(window._revChart) window._revChart.destroy();
+    window._revChart = new Chart(ctx1,{
+      type:'line',
+      data:{labels:months,datasets:[{label:'MRR (₹)',data:revenue,borderColor:'#5b3cf5',backgroundColor:'rgba(91,60,245,0.08)',tension:0.4,fill:true,pointRadius:3,pointBackgroundColor:'#5b3cf5'}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'₹'+Math.round(v/1000)+'k',font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}
+    });
+    const ctx2 = document.getElementById('agent-pie').getContext('2d');
+    if(window._pieChart) window._pieChart.destroy();
+    window._pieChart = new Chart(ctx2,{
+      type:'doughnut',
+      data:{labels:['HR Screening','Invoice Processing','Support Bot'],datasets:[{data:[35,28,37],backgroundColor:['#5b3cf5','#e8920a','#0fa579'],borderWidth:0}]},
+      options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:12},padding:16}}},cutout:'65%'}
+    });
+  }, 100);
+}
+
+document.getElementById('chat-input').addEventListener('keydown', e=>{
+  if(e.key==='Enter') sendSupportMsg();
+});
+</script>
+</body>
+</html>
